@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Moon, Sun } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { TopNav } from "@/components/TopNav";
 
 export default function EmbedPage() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
   const [copied, setCopied] = useState(false);
 
   const embedCode = `<script src="https://slotlatch.vercel.app/widget.js" data-tenant="demo" data-theme="${theme}" async></script>`;
@@ -16,114 +16,117 @@ export default function EmbedPage() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Ignore clipboard permission errors
+      // Ignore clipboard errors
     }
   };
 
   return (
-    <div className="bg-chrono-grid min-h-screen">
+    <div className="bg-enterprise-wash min-h-screen">
       <TopNav />
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">
+            <h1 className="text-2xl font-bold tracking-[-0.025em] text-[#0F172A]">
               1-Line Embeddable Widget
             </h1>
-            <p className="mt-1 text-xs text-slate-400">
-              Drop one script tag into WordPress, Webflow, or any static HTML
-              site — isolated iframe, zero CSS leakage
+            <p className="mt-1 text-sm text-[#475569]">
+              Embed the 4-step booking flow inside WordPress, Webflow, or any
+              static site with zero CSS leakage.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setTheme("dark")}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium ${
-                theme === "dark"
-                  ? "border-cyan-400/50 bg-cyan-500/20 text-cyan-200"
-                  : "border-white/10 bg-slate-900/60 text-slate-400"
-              }`}
-            >
-              <Moon className="h-3.5 w-3.5" /> Dark Carbon
-            </button>
+          <div className="inline-flex w-fit rounded-lg bg-[#F1F5F9] p-1">
             <button
               type="button"
               onClick={() => setTheme("light")}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium ${
+              className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-medium transition ${
                 theme === "light"
-                  ? "border-cyan-400/50 bg-cyan-500/20 text-cyan-200"
-                  : "border-white/10 bg-slate-900/60 text-slate-400"
+                  ? "bg-white text-[#0F172A] shadow-xs"
+                  : "text-[#475569] hover:text-[#0F172A]"
               }`}
             >
-              <Sun className="h-3.5 w-3.5" /> Light Daylight
+              Enterprise Light
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme("dark")}
+              className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-medium transition ${
+                theme === "dark"
+                  ? "bg-white text-[#0F172A] shadow-xs"
+                  : "text-[#475569] hover:text-[#0F172A]"
+              }`}
+            >
+              Midnight Slate
             </button>
           </div>
         </header>
 
-        {/* 1-Line Embed Code Bar */}
-        <section className="rounded-2xl border border-white/10 bg-slate-900/75 p-4 backdrop-blur-xl">
+        {/* Terminal Snippet */}
+        <section className="overflow-hidden rounded-xl border border-[#1E293B] bg-[#0B1120] p-4 text-white">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <code
               data-testid="embed-snippet"
-              className="overflow-x-auto whitespace-nowrap rounded-xl border border-white/10 bg-slate-950 px-3 py-2.5 font-mono text-xs text-cyan-300"
+              className="overflow-x-auto whitespace-nowrap font-mono text-xs text-[#E2E8F0]"
             >
               {embedCode}
             </code>
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-400"
+              className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#2563EB]"
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5" /> Copied!
+                  <Check className="h-3.5 w-3.5" /> Copied
                 </>
               ) : (
                 <>
-                  <Copy className="h-3.5 w-3.5" /> Copy 1-Line Embed
+                  <Copy className="h-3.5 w-3.5" /> Copy Snippet
                 </>
               )}
             </button>
           </div>
         </section>
 
-        {/* WordPress / Blog Mock Frame */}
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl">
-          <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-100 px-4 py-2.5 font-mono text-xs text-slate-500">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-            <span className="ml-2">wordpress-demo.example.com/consulting</span>
+        {/* Host Website Preview */}
+        <section className="sl-card overflow-hidden rounded-xl">
+          <div className="flex items-center gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 font-mono text-xs text-[#475569]">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
+            <span className="ml-2">
+              client-portal.example.com/book-consultation
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 p-5 sm:p-8 lg:grid-cols-12">
+          <div className="grid grid-cols-1 items-start gap-6 p-5 sm:p-8 lg:grid-cols-12">
             <article className="space-y-3 lg:col-span-6">
-              <span className="inline-block rounded bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
-                WordPress Article Block
+              <span className="inline-block rounded-md bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#1D4ED8]">
+                WordPress / Host Site Frame
               </span>
-              <h2 className="text-xl font-bold text-slate-900">
-                Book a 30-Minute Architecture Review
+              <h2 className="text-xl font-bold tracking-[-0.02em] text-[#0F172A]">
+                Schedule an Engineering Consultation
               </h2>
-              <p className="text-sm leading-relaxed text-slate-600">
-                This simulated WordPress post embeds the live{" "}
-                <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-xs">
+              <p className="text-sm leading-relaxed text-[#475569]">
+                This host page mounts{" "}
+                <code className="rounded bg-[#F1F5F9] px-1.5 py-0.5 font-mono text-xs text-[#0F172A]">
                   /widget
                 </code>{" "}
-                iframe via{" "}
-                <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-xs">
+                inside an isolated iframe via{" "}
+                <code className="rounded bg-[#F1F5F9] px-1.5 py-0.5 font-mono text-xs text-[#0F172A]">
                   widget.js
                 </code>
-                . All slot locks are enforced server-side in real time.
+                . All 4 booking steps and concurrency locks run against the live
+                API.
               </p>
             </article>
 
-            <div className="lg:col-span-6">
+            <div className="flex justify-center lg:col-span-6">
               <iframe
                 title="SlotLatch Embedded Widget Preview"
                 src={`/widget?tenant=demo&theme=${theme}`}
-                className="h-[360px] w-full rounded-2xl border border-slate-200"
+                className="h-[520px] w-full max-w-md rounded-xl border border-[#E2E8F0]"
               />
             </div>
           </div>

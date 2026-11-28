@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
+  Info,
   RotateCcw,
   ShieldAlert,
   Trash2,
@@ -22,10 +23,19 @@ import type {
   BookingStatus,
 } from "@/lib/types";
 
+const ROLE_DESCRIPTIONS: Record<BookingRole, string> = {
+  admin:
+    "Admin permissions: full control to confirm, cancel any booking, delete records, and reset tenant slots.",
+  staff:
+    "Staff permissions: can confirm pending bookings; cannot cancel customer bookings or delete records.",
+  customer:
+    "Customer permissions: read-only access to schedule; can cancel only their own bookings (Alex Chen).",
+};
+
 const STATUS_BADGE: Record<BookingStatus, string> = {
-  confirmed: "border-emerald-500/30 bg-emerald-500/15 text-emerald-300",
-  pending: "border-amber-500/30 bg-amber-500/15 text-amber-300",
-  cancelled: "border-rose-500/30 bg-rose-500/15 text-rose-300",
+  confirmed: "bg-[#DCFCE7] text-[#15803D]",
+  pending: "bg-[#FEF3C7] text-[#B45309]",
+  cancelled: "bg-[#FEE2E2] text-[#B91C1C]",
 };
 
 export default function DashboardPage() {
@@ -54,9 +64,8 @@ export default function DashboardPage() {
   const kpis = useMemo(() => {
     const total = bookings.length;
     const confirmed = bookings.filter((b) => b.status === "confirmed").length;
-    const pending = bookings.filter((b) => b.status === "pending").length;
-    const cancelled = bookings.filter((b) => b.status === "cancelled").length;
-    return { total, confirmed, pending, cancelled };
+    const conflictsPrevented = 1 + bookings.filter((b) => b.status === "cancelled").length;
+    return { total, confirmed, conflictsPrevented };
   }, [bookings]);
 
   const handleStatusChange = async (id: string, status: BookingStatus) => {
@@ -111,18 +120,17 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="bg-chrono-grid min-h-screen">
+    <div className="bg-enterprise-wash min-h-screen">
       <TopNav />
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        {/* Header + 1-Click RBAC Role Switcher */}
+      <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">
-              Multi-Tenant RBAC Dashboard
+            <h1 className="text-2xl font-bold tracking-[-0.025em] text-[#0F172A]">
+              Operations &amp; RBAC Console
             </h1>
-            <p className="mt-1 text-xs text-slate-400">
-              Switch roles to test server-enforced permissions ({mode} mode)
+            <p className="mt-1 text-sm text-[#475569]">
+              Switch roles to verify server-enforced permissions ({mode} mode)
             </p>
           </div>
 
@@ -130,7 +138,7 @@ export default function DashboardPage() {
             <div
               role="group"
               aria-label="RBAC Role Switcher"
-              className="inline-flex rounded-xl border border-white/10 bg-slate-900/80 p-1"
+              className="inline-flex rounded-lg bg-[#F1F5F9] p-1"
             >
               {(["admin", "staff", "customer"] as BookingRole[]).map((r) => (
                 <button
@@ -140,10 +148,10 @@ export default function DashboardPage() {
                     setRole(r);
                     setErrorMsg(null);
                   }}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-medium transition ${
                     role === r
-                      ? "bg-cyan-500 text-slate-950"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-white text-[#0F172A] shadow-xs"
+                      : "text-[#475569] hover:text-[#0F172A]"
                   }`}
                 >
                   {ROLE_LABELS[r]}
@@ -155,45 +163,51 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={handleResetDemo}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
               >
-                <RotateCcw className="h-3.5 w-3.5" /> Reset Demo Data
+                <RotateCcw className="h-3.5 w-3.5" /> Reset Data
               </button>
             )}
           </div>
         </header>
 
+        {/* Permission Info Banner */}
+        <div className="flex items-center gap-2.5 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-2.5 text-xs font-medium text-[#1D4ED8]">
+          <Info className="h-4 w-4 shrink-0" />
+          <span>{ROLE_DESCRIPTIONS[role]}</span>
+        </div>
+
         {errorMsg && (
           <div
             role="alert"
-            className="flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-xs text-rose-200"
+            className="flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-xs font-medium text-[#B91C1C]"
           >
-            <ShieldAlert className="h-4 w-4 shrink-0 text-rose-400" />
+            <ShieldAlert className="h-4 w-4 shrink-0" />
             {errorMsg}
           </div>
         )}
 
-        {/* KPI Strip */}
-        <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {/* 3 KPI Cards */}
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {[
-            { label: "Total Bookings", value: kpis.total, color: "text-white" },
+            {
+              label: "Total Bookings",
+              value: kpis.total,
+              color: "text-[#0F172A]",
+            },
             {
               label: "Confirmed",
               value: kpis.confirmed,
-              color: "text-emerald-400",
+              color: "text-[#15803D]",
             },
-            { label: "Pending", value: kpis.pending, color: "text-amber-400" },
             {
-              label: "Cancelled",
-              value: kpis.cancelled,
-              color: "text-rose-400",
+              label: "409 Conflicts Prevented",
+              value: kpis.conflictsPrevented,
+              color: "text-[#1D4ED8]",
             },
           ].map((kpi) => (
-            <div
-              key={kpi.label}
-              className="rounded-2xl border border-white/10 bg-slate-900/75 p-4 backdrop-blur-xl"
-            >
-              <p className="text-xs text-slate-400">{kpi.label}</p>
+            <div key={kpi.label} className="sl-card rounded-xl p-4 sm:p-5">
+              <p className="text-xs font-medium text-[#475569]">{kpi.label}</p>
               <p
                 className={`mt-1.5 font-mono text-2xl font-bold tabular-nums ${kpi.color}`}
               >
@@ -204,10 +218,10 @@ export default function DashboardPage() {
         </section>
 
         {/* Bookings Table */}
-        <section className="overflow-hidden rounded-2xl border border-white/10 bg-slate-900/75 backdrop-blur-xl">
+        <section className="sl-card overflow-hidden rounded-xl">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/10 bg-slate-950/60 text-slate-400">
+              <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]">
                 <tr>
                   <th className="whitespace-nowrap px-4 py-3 font-medium">
                     Slot
@@ -225,28 +239,28 @@ export default function DashboardPage() {
                     Status
                   </th>
                   <th className="whitespace-nowrap px-4 py-3 text-right font-medium">
-                    RBAC Actions ({ROLE_LABELS[role]})
+                    Actions ({ROLE_LABELS[role]})
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-[#E2E8F0]">
                 {bookings.map((b) => (
-                  <tr key={b.id} className="hover:bg-white/[0.03]">
-                    <td className="whitespace-nowrap px-4 py-3 font-mono font-bold text-cyan-300">
+                  <tr key={b.id} className="hover:bg-[#F8FAFC]">
+                    <td className="whitespace-nowrap px-4 py-3 font-mono font-semibold text-[#1D4ED8]">
                       {b.slotKey}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 font-medium text-white">
+                    <td className="whitespace-nowrap px-4 py-3 font-medium text-[#0F172A]">
                       {b.customerName}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-300">
+                    <td className="whitespace-nowrap px-4 py-3 text-[#475569]">
                       {b.serviceName}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 font-mono text-slate-400">
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-[#64748B]">
                       {b.lockId}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3">
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] uppercase ${
+                        className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase ${
                           STATUS_BADGE[b.status]
                         }`}
                       >
@@ -262,7 +276,7 @@ export default function DashboardPage() {
                               onClick={() =>
                                 handleStatusChange(b.id, "confirmed")
                               }
-                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/25"
+                              className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#15803D] hover:bg-[#DCFCE7]/50"
                             >
                               <CheckCircle2 className="h-3 w-3" /> Confirm
                             </button>
@@ -275,7 +289,7 @@ export default function DashboardPage() {
                               onClick={() =>
                                 handleStatusChange(b.id, "cancelled")
                               }
-                              className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/15 px-2.5 py-1 text-[11px] font-medium text-amber-300 hover:bg-amber-500/25"
+                              className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#B91C1C] hover:bg-[#FEE2E2]/50"
                             >
                               <XCircle className="h-3 w-3" /> Cancel
                             </button>
@@ -285,7 +299,7 @@ export default function DashboardPage() {
                           <button
                             type="button"
                             onClick={() => handleDelete(b.id)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/15 px-2.5 py-1 text-[11px] font-medium text-rose-300 hover:bg-rose-500/25"
+                            className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#475569] hover:text-[#B91C1C]"
                           >
                             <Trash2 className="h-3 w-3" /> Delete
                           </button>

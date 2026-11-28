@@ -27,9 +27,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SlotLatch — Concurrency-Safe Booking & Embeddable Widget",
+  title: "SlotLatch — Enterprise Scheduling & Concurrency-Safe Booking",
   description:
-    "Swiss-precision booking widget and multi-tenant SaaS with transaction-safe slot locking, 1-line WordPress embed, and RBAC dashboard.",
+    "Serializable booking engine, 4-step scheduling flow, 1-line embeddable widget, and RBAC operations console.",
 };
 
 export default function RootLayout({
@@ -42,7 +42,7 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakarta.variable} ${notoSansThai.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-[#090A0F] font-sans text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+      <body className="min-h-screen bg-[#F8FAFC] font-sans text-[#0F172A] antialiased selection:bg-[#EFF6FF] selection:text-[#1D4ED8]">
         {children}
       </body>
     </html>
